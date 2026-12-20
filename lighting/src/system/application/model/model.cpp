@@ -1,6 +1,7 @@
 #include "pch.h"
 
 #include "model.h"
+#include "utils/common.h"
 
 namespace GP
 {
@@ -139,7 +140,12 @@ namespace GP
     bool CModel::LoadModel(std::string modelFilename)
     {
         std::ifstream fin;
-        std::filesystem::path modelFilepath{std::filesystem::current_path() / "res" / "models" / modelFilename};
+        std::filesystem::path executableDirectory = Utils::GetExecutableDirectory();
+        if (executableDirectory.empty())
+        {
+            return false;
+        }
+        std::filesystem::path modelFilepath{executableDirectory / "res" / "models" / modelFilename};
 
         fin.open(modelFilepath);
         if (fin.fail())

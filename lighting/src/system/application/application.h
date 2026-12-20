@@ -1,5 +1,13 @@
 #pragma once
 
+///////////////////////
+// MY CLASS INCLUDES //
+///////////////////////
+#include "direct3d/direct3d.h"
+#include "model/model.h"
+#include "shaders/lighting_shader.h"
+#include "camera/camera.h"
+
 namespace GP
 {
     /////////////
@@ -14,8 +22,18 @@ namespace GP
     class CApplication
     {
     public:
+        bool Init(int32_t windowWidth, int32_t windowHeight, HWND hWnd);
+        void Shutdown();
+        bool Frame();
+
     private:
+        bool Render();
+
     private:
+        CDirect3D m_Direct3D;
+        CLightingShader m_LightingShader;
+        CModel m_Model;
+        CCamera m_Camera;
     };
 
 } // namespace GP

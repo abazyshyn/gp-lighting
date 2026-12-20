@@ -13,7 +13,7 @@ namespace GP
         bool Init(ID3D11Device *device, HWND hWnd);
         void Shutdown();
         bool Render(ID3D11DeviceContext *deviceContext, int32_t indexCount);
-        bool SetShaderTexture(ID3D11DeviceContext *deviceContext, ID3D11ShaderResourceView *texture) { deviceContext->PSSetShaderResources(0, 1, &texture); }
+        void SetShaderTexture(ID3D11DeviceContext *deviceContext, ID3D11ShaderResourceView *texture) { deviceContext->PSSetShaderResources(0, 1, &texture); }
         bool SetShaderCamera(ID3D11DeviceContext *deviceContext, XMFLOAT3 cameraPosition);
         bool SetShaderMatrixBuffer(ID3D11DeviceContext *deviceContext, XMMATRIX worldMatrix, XMMATRIX viewMatrix, XMMATRIX projectionMatrix);
         bool SetShaderLight(ID3D11DeviceContext *deviceContext, XMFLOAT3 lightDirection, XMFLOAT4 ambientColor,

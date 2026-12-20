@@ -1,6 +1,7 @@
 #include "pch.h"
 
 #include "texture.h"
+#include "utils/common.h"
 #include "stb_image/stb_image.h"
 
 namespace GP
@@ -86,7 +87,12 @@ namespace GP
 
     bool CTexture::LoadTexture(std::string filename)
     {
-        std::filesystem::path texturePath{std::filesystem::current_path() / "res" / "textures" / filename};
+        std::filesystem::path executableDirectory = Utils::GetExecutableDirectory();
+        if (executableDirectory.empty())
+        {
+            return false;
+        }
+        std::filesystem::path texturePath{executableDirectory / "res" / "textures" / filename};
 
         constexpr int32_t forceChannels = 4;
         m_textureData = stbi_load(texturePath.string().c_str(), &m_width, &m_height, &m_channels, forceChannels);

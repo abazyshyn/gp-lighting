@@ -12,14 +12,15 @@ namespace GP
           m_matrixBuffer(nullptr),
           m_sampleState(nullptr),
           m_lightBuffer(nullptr),
-          m_cameraBuffer(nullptr)
+          m_cameraBuffer(nullptr),
+          m_mappedSubresource()
     {
     }
 
     bool CLightingShader::Init(ID3D11Device *device, HWND hWnd)
     {
-        std::filesystem::path vsFilename{std::filesystem::current_path() / "res" / "shaders" / "lighting_vs.hlsl"};
-        std::filesystem::path psFilename{std::filesystem::current_path() / "res" / "shaders" / "lighting_ps.hlsl"};
+        std::filesystem::path vsFilename{std::filesystem::current_path() / "res" / "shaders" / "light_vs.hlsl"};
+        std::filesystem::path psFilename{std::filesystem::current_path() / "res" / "shaders" / "light_ps.hlsl"};
 
         if (!InitShader(device, hWnd, vsFilename, psFilename))
         {
@@ -54,6 +55,7 @@ namespace GP
         deviceContext->Unmap(m_cameraBuffer, 0);
 
         deviceContext->VSSetConstantBuffers(0, 1, &m_cameraBuffer);
+        return true;
     }
 
     bool CLightingShader::SetShaderMatrixBuffer(ID3D11DeviceContext *deviceContext, XMMATRIX worldMatrix, XMMATRIX viewMatrix, XMMATRIX projectionMatrix)
@@ -103,7 +105,7 @@ namespace GP
         ID3DBlob *vertexShaderBuffer{nullptr};
         ID3DBlob *pixelShaderBuffer{nullptr};
 
-        if (FAILED(D3DCompileFromFile(vsFilename.c_str(), nullptr, nullptr, "LightingVertexShader", "vs_5_0",
+        if (FAILED(D3DCompileFromFile(vsFilename.c_str(), nullptr, nullptr, "LightVertexShader", "vs_5_0",
                                       D3D10_SHADER_ENABLE_STRICTNESS, 0, &vertexShaderBuffer, &errorMessageBuffer)))
         {
             if (errorMessageBuffer)
@@ -118,7 +120,7 @@ namespace GP
             return false;
         }
 
-        if (FAILED(D3DCompileFromFile(psFilename.c_str(), nullptr, nullptr, "LightingPixelShader", "ps_5_0",
+        if (FAILED(D3DCompileFromFile(psFilename.c_str(), nullptr, nullptr, "LightPixelShader", "ps_5_0",
                                       D3D10_SHADER_ENABLE_STRICTNESS, 0, &pixelShaderBuffer, &errorMessageBuffer)))
         {
             if (errorMessageBuffer)
@@ -127,7 +129,7 @@ namespace GP
             }
             else
             {
-                MessageBox(hWnd, std::filesystem::absolute(vsFilename).c_str(), L"Missing LightingPixelShader File", MB_OK);
+                MessageBox(hWnd, std::filesystem::absolute(vsFilename).c_str(), L"Missing LighPixelShader File", MB_OK);
             }
 
             return false;
@@ -193,6 +195,20 @@ namespace GP
         {
             errorMessageBuffer->Release();
             errorMessageBuffer = nullptr;
+        }
+
+        D3D11_BUFFER_DESC cameraBufferDescription{};
+        cameraBufferDescription.Usage = D3D11_USAGE_DYNAMIC;
+        cameraBufferDescription.ByteWidth = static_cast<uint32_t>(sizeof(CameraBuffer_s));
+        cameraBufferDescription.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+        cameraBufferDescription.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+        cameraBufferDescription.MiscFlags = 0;
+        cameraBufferDescription.StructureByteStride = 0;
+
+        if (FAILED(device->CreateBuffer(&cameraBufferDescription, nullptr, &m_cameraBuffer)))
+        {
+            MessageBox(hWnd, L"Could not create ID3D11Buffer m_cameraBuffer", L"Error", MB_OK);
+            return false;
         }
 
         D3D11_BUFFER_DESC matrixBufferDescription{};
