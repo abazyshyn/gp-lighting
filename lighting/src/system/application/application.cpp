@@ -79,6 +79,13 @@ namespace GP
         m_Camera.GetViewMatrix(viewMatrix);
         m_Direct3D.GetPerspectiveMatrix(prespectiveMatrix);
 
+        static float rotation = 0.0f;
+        rotation -= XMConvertToRadians(0.8f);
+        rotation = XMScalarModAngle(rotation);
+        XMMATRIX rotationMatrix{XMMatrixRotationY(rotation)};
+        XMMATRIX translationMatrix{XMMatrixTranslation(0.0f, 0.0f, 0.0f)};
+        worldMatrix = XMMatrixMultiply(rotationMatrix, translationMatrix);
+
         m_LightingShader.SetShaderMatrixBuffer(m_Direct3D.GetDeviceContext(), worldMatrix, viewMatrix, prespectiveMatrix);
 
         m_Model.Render(m_Direct3D.GetDeviceContext());
